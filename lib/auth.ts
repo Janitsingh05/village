@@ -153,7 +153,18 @@ export async function signOut(): Promise<void> {
   await fbSignOut(auth());
 }
 
-/** Fires immediately with the current session, then on every change. */
+/**
+ * Fires immediately with the current session, then on every change.
+ *
+ * Only an account someone signed in to counts. The anonymous one the app makes
+ * for a villager filing a complaint is also a Firebase user, and it used to
+ * pass for an admin session here: on any phone that had ever filed a complaint,
+ * /admin/login and /admin/register bounced straight to a dashboard saying the
+ * account was "not linked to a village yet" — so a Sarpanch who had reported
+ * something from their own phone could neither register nor sign in.
+ */
 export function watchSession(cb: (session: AdminSession | null) => void): () => void {
-  return onAuthStateChanged(auth(), (user: User | null) => cb(user ? toSession(user) : null));
+  return onAuthStateChanged(auth(), (user: User | null) =>
+    cb(user && !user.isAnonymous ? toSession(user) : null)
+  );
 }
