@@ -17,6 +17,12 @@ import {
 import { listVillages } from '@/lib/villages';
 import { watchSession } from '@/lib/auth';
 import { directorySearchUrl, VERIFICATION_STEPS } from '@/lib/lgd';
+import {
+  directoryCode,
+  isDirectoryId,
+  resolveDirectoryPlace,
+  type DirectoryPlace,
+} from '@/lib/directory';
 import { useI18n } from '@/lib/i18n';
 import { shortDate } from '@/lib/format';
 import type { AdminRequest, Village } from '@/lib/types';
@@ -39,7 +45,9 @@ const CHIP = {
 export default function AdminRequestsPage() {
   const { lang, t } = useI18n();
   const [rows, setRows] = useState<AdminRequest[] | null>(null);
-  const [villages, setVillages] = useState<Record<string, Village>>({});
+  // Null until loaded, so a joined village is never mistaken for a new one
+  // while the list is still on its way.
+  const [villages, setVillages] = useState<Record<string, Village> | null>(null);
   const [uid, setUid] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -147,13 +155,15 @@ export default function AdminRequestsPage() {
                 </span>
               </div>
 
+              {villages && !villages[r.villageId] && <NewVillageNote villageId={r.villageId} />}
+
               <ProofStrip request={r} />
 
               {r.status === 'pending' ? (
                 openId === r.id ? (
                   <ReviewPanel
                     request={r}
-                    village={villages[r.villageId]}
+                    village={villages?.[r.villageId]}
                     busy={busy === r.id}
                     onCancel={() => setOpenId(null)}
                     onDecide={(decision, v) => decide(r, decision, v)}
@@ -301,12 +311,13 @@ function ReviewPanel({
   const { t } = useI18n();
   const [v, setV] = useState<VerificationInput>(emptyVerification);
   const ready = isVerificationComplete(v) && !busy;
+  const place = useDirectoryPlace(village ? '' : request.villageId);
 
   const directory = directorySearchUrl({
-    villageName: village?.name || request.villageName,
-    district: village?.district || '',
-    state: village?.state || '',
-    lgdCode: village?.lgdCode,
+    villageName: village?.name || place?.name || request.villageName,
+    district: village?.district || place?.district || '',
+    state: village?.state || place?.state || '',
+    lgdCode: village?.lgdCode || directoryCode(request.villageId) || undefined,
   });
 
   return (
@@ -366,6 +377,57 @@ function ReviewPanel({
       <button onClick={onCancel} className="mt-2 w-full py-1 text-xs font-semibold text-slate-500">
         {t('common.cancel')}
       </button>
+    </div>
+  );
+}
+
+/** The directory's record for a village that has not joined; null when there is none. */
+function useDirectoryPlace(villageId: string): DirectoryPlace | null | undefined {
+  const [place, setPlace] = useState<DirectoryPlace | null | undefined>(undefined);
+  useEffect(() => {
+    if (!isDirectoryId(villageId)) {
+      setPlace(null);
+      return;
+    }
+    let alive = true;
+    resolveDirectoryPlace(villageId)
+      .then((p) => alive && setPlace(p))
+      .catch(() => alive && setPlace(null));
+    return () => {
+      alive = false;
+    };
+  }, [villageId]);
+  return place;
+}
+
+/**
+ * An application for a village with no record here yet.
+ *
+ * Said out loud because approving it does more than usual: it creates the
+ * village, from the government directory, with this person as its first admin.
+ * An id that does not resolve is one nobody should approve — the approval
+ * would refuse it anyway, and the reviewer deserves to know why before trying.
+ */
+function NewVillageNote({ villageId }: { villageId: string }) {
+  const { t } = useI18n();
+  const place = useDirectoryPlace(villageId);
+  if (place === undefined) return null;
+
+  if (!place) {
+    return (
+      <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs leading-snug text-red-700">
+        {t('super.unknownVillage')}
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs leading-snug text-amber-900">
+      <p className="font-bold">
+        {place.nameLocal ? place.nameLocal + ' · ' : ''}
+        {place.name} — {[place.subdistrict, place.district, place.state].filter(Boolean).join(', ')}
+      </p>
+      <p className="mt-0.5">{t('super.newVillage', { code: directoryCode(villageId) })}</p>
     </div>
   );
 }

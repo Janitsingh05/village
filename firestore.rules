@@ -259,9 +259,13 @@ service cloud.firestore {
       allow read, update, delete: if isSuperAdmin();
 
       allow create: if request.resource.data.status == 'pending'
-        // The village must actually exist, so a request cannot name a
-        // village into being.
-        && exists(/databases/$(database)/documents/villages/$(request.resource.data.villageId))
+        // The village must exist, or be one of the government directory's
+        // that has not joined yet — the id is the directory's own codes, and
+        // approval creates the record from the directory, so a request still
+        // cannot name a village into being. An id that only looks like one
+        // resolves to nothing, and the approval refuses it.
+        && (exists(/databases/$(database)/documents/villages/$(request.resource.data.villageId))
+            || request.resource.data.villageId.matches('^lgd-[0-9]{1,6}-[vt][0-9]{1,9}$'))
         // An application belongs to the account that filed it, and nobody can
         // file one on somebody else's behalf. This is what makes approval a
         // single write: the UID here is the UID that gets access.

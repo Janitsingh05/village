@@ -602,6 +602,15 @@ for a village, `lgd-<district>-t<town>` for a town — and complaints go to
 `villages/<that id>/complaints`, which the rules already allow for any id. The
 feed is public at once. Nobody administers it until that Panchayat joins: onboard
 it under the same id and every complaint filed so far is already in its queue.
+
+A Sarpanch joins it the same way any Sarpanch joins. `/admin/register` offers
+the same all-India picker, so the application can name a directory village; the
+rules accept an `lgd-…` id there as well as one with a record. Approving it in
+`/super-admin/requests` creates `villages/<that id>` from the directory — name,
+district, state and LGD code, never the applicant's spelling — and puts the
+applicant on it, so their queue opens with the complaints already filed. The
+review card says when an approval will do this, and flags an id the directory
+does not know, which the approval refuses.
 The header names the village from what the welcome screen stored, or from the
 district file on a bare `?v=` link, never from the pilot village's env values.
 

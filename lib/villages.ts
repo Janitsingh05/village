@@ -97,6 +97,12 @@ export function rankByProximity(
 }
 
 export interface NewVillageInput {
+  /**
+   * The id to create it under. Left out, one is made from the name. Given for
+   * a village from the government directory, which already has one: its
+   * villagers have been filing complaints under it since before it joined.
+   */
+  id?: string;
   name: string;
   /** The panchayat's Local Government Directory code, if it is known. */
   lgdCode?: string;
@@ -151,7 +157,7 @@ export function villageIdFrom(name: string, district: string): string {
 }
 
 export async function createVillage(input: NewVillageInput): Promise<string> {
-  const id = villageIdFrom(input.name, input.district);
+  const id = input.id || villageIdFrom(input.name, input.district);
   const record: Village = {
     id,
     name: input.name.trim(),

@@ -363,7 +363,9 @@
     "contactClear": "Clear contact card",
     "contactClearConfirm": "Villagers will see no name or number. Sign-in and access are unaffected.",
     "notSuperAdmin": "This account is not a super admin",
-    "notSuperAdminSub": "You are signed in, but this account has no system-management permission. Sign in with the right one."
+    "notSuperAdminSub": "You are signed in, but this account has no system-management permission. Sign in with the right one.",
+    "newVillage": "Not on GaonConnect yet (LGD {code}). Approving adds this village from the government directory, with this person as its first admin.",
+    "unknownVillage": "This village is not on record and not in the government directory. Approval will fail — reject it."
   },
   "setup": {
     "title": "Setup check",
@@ -415,7 +417,6 @@
     "subtitle": "Create an account and apply for your village",
     "notice": "This application goes to a super admin. Only after approval can this email act for the Panchayat.",
     "village": "Your village / society",
-    "villagePlaceholder": "— Choose a village —",
     "name": "Your name",
     "namePlaceholder": "Full name",
     "role": "Your role",
@@ -428,7 +429,6 @@
     "sentBody": "Once a super admin approves it, sign in with the same email.",
     "already": "This account has already applied for this village. Please wait for a decision.",
     "failed": "Could not send the request, please try again.",
-    "noVillages": "No villages have been added yet, so a request cannot be sent.",
     "backToLogin": "← Back to sign in",
     "proofHeading": "Proof of identity and post",
     "proofIntro": "A name alone does not show you really are this village’s Sarpanch or Secretary, so two photos are required.",
@@ -444,6 +444,27 @@
     "weakPassword": "That password is too short. Make it a bit longer.",
     "refused": "This application was not accepted. Take a clearer, smaller photo of the document and try again.",
     "proofTooLarge": "The document photo is too large. Take it closer and in better light."
+  },
+  "picker": {
+    "state": "State",
+    "district": "District",
+    "choose": "— Choose —",
+    "searchAny": "Village or district name",
+    "searchPlace": "Type your village or town",
+    "clear": "Clear",
+    "joined": "Already on GaonConnect",
+    "allIn": "{district} · every village and town",
+    "results": "{district} · results",
+    "town": "Town",
+    "tehsil": "Tehsil: {name}",
+    "showing": "Showing {shown} of {total}. Type a name to find yours.",
+    "changeDistrict": "Change district",
+    "pickDistrict": "Pick your state and district to see every village and town in it — or type the name.",
+    "notFound": "“{q}” not found. Try another spelling, or another district.",
+    "loadFailed": "Could not load the list — check your connection and try again.",
+    "change": "Change",
+    "notJoined": "This village is not on GaonConnect yet. Once your application is approved it will be added, with you as its first admin.",
+    "source": "Village list: Local Government Directory, Ministry of Panchayati Raj, Govt. of India (GODL-India)"
   },
   "profile": {
     "edit": "Edit profile",

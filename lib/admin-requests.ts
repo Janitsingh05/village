@@ -12,7 +12,8 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { preparePhoto } from './imageCompress';
-import { addVillageAdmin } from './villages';
+import { addVillageAdmin, createVillage, getVillage } from './villages';
+import { directoryCode, isDirectoryId, resolveDirectoryPlace } from './directory';
 import type { AdminRequest, AdminRequestStatus, VerificationMethod } from './types';
 
 /**
@@ -197,6 +198,34 @@ export interface Decision {
 }
 
 /**
+ * The village an approval is about to put someone on, created if it has to be.
+ *
+ * A Sarpanch can apply for any village in the government directory, and most
+ * of those have no record here yet — nobody has run them on GaonConnect. The
+ * approval is the moment one gets a Sarpanch, so it is the moment it gets a
+ * record: under the directory id it already has, so the complaints its
+ * villagers filed before it joined are in the new admin's queue on day one.
+ *
+ * The name and district come from the directory, never from the application:
+ * an applicant chooses which village they claim, not what it is called.
+ */
+async function ensureVillage(villageId: string): Promise<void> {
+  if (await getVillage(villageId)) return;
+  if (!isDirectoryId(villageId)) throw new Error('NO_VILLAGE');
+  const place = await resolveDirectoryPlace(villageId);
+  if (!place) throw new Error('NO_VILLAGE');
+  await createVillage({
+    id: villageId,
+    name: place.nameLocal || place.name,
+    nameEn: place.name,
+    state: place.state,
+    district: place.district,
+    address: '',
+    lgdCode: directoryCode(villageId),
+  });
+}
+
+/**
  * Approving is what actually grants access: the applicant's account joins the
  * village's admin list along with the evidence behind it, and takes effect on
  * their next read — there is nothing left for them to claim.
@@ -212,6 +241,7 @@ export async function decideAdminRequest(
   input: Decision
 ): Promise<void> {
   if (decision === 'approved') {
+    await ensureVillage(request.villageId);
     await addVillageAdmin(request.villageId, {
       uid: request.uid,
       email: request.email,

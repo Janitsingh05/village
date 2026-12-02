@@ -139,6 +139,12 @@ export function isDirectoryId(id: string): boolean {
   return ID_RE.test(id || '');
 }
 
+/** The directory's own code for the place: 277601 for lgd-114-t277601. */
+export function directoryCode(id: string): string {
+  const m = ID_RE.exec(id || '');
+  return m ? m[3] : '';
+}
+
 export async function resolveDirectoryPlace(id: string): Promise<DirectoryPlace | null> {
   const m = ID_RE.exec(id || '');
   if (!m) return null;
