@@ -8,7 +8,7 @@
  *   - Firebase traffic is never touched; Firestore has its own offline layer
  *     and caching auth or query responses here would be actively wrong
  */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const STATIC_CACHE = 'gc-static-' + VERSION;
 const PAGE_CACHE = 'gc-pages-' + VERSION;
 
@@ -80,7 +80,13 @@ function isBuildAsset(url) {
 function isLocale(url) {
   // Pincode shards belong here for the same reason: no hash in the filename,
   // so cache-first would freeze them, and India Post reissues the directory.
-  return url.pathname.startsWith('/locales/') || url.pathname.startsWith('/pincodes/');
+  // The village directory's district files likewise: a district opened once
+  // stays pickable with no signal.
+  return (
+    url.pathname.startsWith('/locales/') ||
+    url.pathname.startsWith('/pincodes/') ||
+    url.pathname.startsWith('/lgd/')
+  );
 }
 
 self.addEventListener('fetch', (event) => {

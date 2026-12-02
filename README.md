@@ -411,11 +411,12 @@ left is one they answer by recognising their own script.
   English at once, with a map-pin icon carrying most of the meaning — nothing is
   known about the reader yet. GPS is a button, never a requirement: denied or no
   fix indoors falls through to a list and a search box.
-- **Step two** ranks villages by distance from the fix (`rankByProximity`),
+- **Step two** ranks joined villages by distance from the fix (`rankByProximity`),
   using the coordinates already stored on every village onboarded off the map.
   Villages typed in by hand have no coordinates and are matched on district
   instead, listed after everything measurable rather than claiming a precision
-  they do not have.
+  they do not have. Below them, every village and town in the district from the
+  government directory — see [Every village in India](#every-village-in-india).
 - **Step three** offers two buttons, each written in its own script and nothing
   else. No Latin gloss under the endonym, no flags: someone who reads only Tamil
   recognises தமிழ் the way they recognise a shop sign, and "Tamil" in Latin
@@ -585,6 +586,41 @@ the home-screen icon; a square crop of the artwork alone goes anywhere the logo
 is small, because at 32-44px the wordmark inside the badge is an unreadable
 smudge. Drop a new file in as `assets/brand/logo.png`, rerun the script, and
 commit what it produced.
+
+## Every village in India
+
+The welcome screen offers every inhabited village and town in India, not only
+the ones in Firestore. Villages that have joined are listed first and marked;
+under them comes every place in the chosen district from the government's
+**Local Government Directory** (`lib/directory.ts`). GPS or a pincode opens the
+district on its own; otherwise it is a state and a district dropdown, or typing
+the district's name.
+
+A village picked from the directory has no Firestore document and does not need
+one. Its id is built from the directory's own codes — `lgd-<district>-v<village>`
+for a village, `lgd-<district>-t<town>` for a town — and complaints go to
+`villages/<that id>/complaints`, which the rules already allow for any id. The
+feed is public at once. Nobody administers it until that Panchayat joins: onboard
+it under the same id and every complaint filed so far is already in its queue.
+The header names the village from what the welcome screen stored, or from the
+district file on a bare `?v=` link, never from the pilot village's env values.
+
+Built from the mirror at github.com/planemad/india-local-government-directory
+(dump of 2022) — 36 states and UTs, 741 districts, 647,195 inhabited villages and
+4,809 towns. Uninhabited and forest villages are left out. 22 districts formed
+after the dump hold no villages in it yet, so they are not offered; their
+villages sit under the district they were split from.
+
+```bash
+# from a checkout of that repository, with administrative/4-village.csv unzipped
+npm run lgd -- /path/to/india-local-government-directory
+```
+
+That writes `public/lgd/index.json` (states and districts, ~25 KB) and one file
+per district in `public/lgd/d/` — 17.8 MB in all, the largest 143 KB raw and
+43 KB gzipped. A phone only ever downloads the district it opens, and the
+service worker keeps it. The directory is published under the Government Open
+Data License – India, which requires attribution; the welcome screen carries it.
 
 ## Multi-village
 

@@ -109,7 +109,7 @@ export async function pincodeExists(raw: string): Promise<boolean> {
  * carry no distinction folded together, and the consonant pairs that English
  * spells two ways treated as one.
  */
-function fold(s: string): string {
+export function fold(s: string): string {
   return s
     .toLowerCase()
     .replace(/[^a-z]/g, '')

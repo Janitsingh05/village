@@ -15,6 +15,23 @@ import { VILLAGE_ID } from './config';
  * change to add a second village.
  */
 const KEY = 'gaonconnect:villageId';
+const PLACE_KEY = 'gaonconnect:villagePlace';
+
+/**
+ * What the welcome screen knew about a directory village when it was picked.
+ *
+ * A village that has joined has a Firestore document to read its name from; a
+ * village picked from the Local Government Directory does not, and without
+ * this the header would show the pilot village's name until the district file
+ * arrived — or for good, with no signal.
+ */
+export interface StoredPlace {
+  id: string;
+  name: string;
+  nameLocal: string;
+  district: string;
+  state: string;
+}
 
 let cached: string | null = null;
 
@@ -65,13 +82,26 @@ export function hasChosenVillage(): boolean {
   }
 }
 
-export function setActiveVillage(id: string): void {
+export function setActiveVillage(id: string, place?: StoredPlace | null): void {
   if (!id) return;
   cached = id;
   try {
     window.localStorage.setItem(KEY, id);
+    if (place) window.localStorage.setItem(PLACE_KEY, JSON.stringify(place));
+    else window.localStorage.removeItem(PLACE_KEY);
   } catch {
     /* falls back to the env default next load */
+  }
+}
+
+/** The stored description of `id`, if the welcome screen left one. */
+export function storedPlace(id: string): StoredPlace | null {
+  try {
+    const raw = window.localStorage.getItem(PLACE_KEY);
+    const place = raw ? (JSON.parse(raw) as StoredPlace) : null;
+    return place && place.id === id ? place : null;
+  } catch {
+    return null;
   }
 }
 
@@ -79,6 +109,7 @@ export function clearActiveVillage(): void {
   cached = null;
   try {
     window.localStorage.removeItem(KEY);
+    window.localStorage.removeItem(PLACE_KEY);
   } catch {
     /* nothing to do */
   }
