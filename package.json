@@ -12,6 +12,7 @@
     "locales": "node scripts/locale-coverage.mjs",
     "reset-data": "node scripts/reset-data.mjs",
     "pincodes": "node scripts/build-pincodes.mjs",
+    "lgd": "node scripts/build-lgd.mjs",
     "probe-rules": "node scripts/probe-rules.mjs",
     "export-data": "node scripts/export-data.mjs"
   },
