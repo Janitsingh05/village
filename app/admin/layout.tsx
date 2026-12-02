@@ -12,7 +12,7 @@ import { villageForUser, termEndFor, termState } from '@/lib/villages';
 import { setActiveVillage } from '@/lib/tenant';
 import { useVillage } from '@/lib/village-context';
 import { useI18n } from '@/lib/i18n';
-import { isOneOf } from '@/lib/route-match';
+import { isOneOf, samePath } from '@/lib/route-match';
 
 /** Routes inside /admin that must stay reachable while signed out. */
 // /admin/setup is here because it diagnoses a project that is not configured
@@ -81,10 +81,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     };
   }, [session, reloadVillage]);
 
+  // Registering is the one public page a session appears on mid-task: the
+  // account is created, and signed in, before its application is written.
+  // Redirecting the moment that session showed up unmounted the form while it
+  // was still sending — the applicant never saw "request sent", and an
+  // application the rules refused left them on a dashboard waiting for an
+  // approval nobody had been asked for.
+  const isRegister = samePath(pathname, '/admin/register');
+
   useEffect(() => {
     if (session === null && !isPublic) router.replace('/admin/login');
-    if (session && isPublic) router.replace('/admin/dashboard');
-  }, [session, isPublic, router]);
+    if (session && isPublic && !isRegister) router.replace('/admin/dashboard');
+  }, [session, isPublic, isRegister, router]);
 
   if (isPublic) return <>{children}</>;
 
